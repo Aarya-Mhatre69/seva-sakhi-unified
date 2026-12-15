@@ -1,0 +1,27 @@
+name: Feature or idea
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Whose problem does this solve?
+      description: Describe the person and the moment, for example a farmer's wife at a Setu Kendra.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: alt
+    attributes:
+      label: Other options you considered
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Are you able to help?
+      options:
+        - label: I would like to work on this

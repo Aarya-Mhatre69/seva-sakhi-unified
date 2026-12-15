@@ -1,0 +1,31 @@
+name: New or corrected scheme pack
+description: Add a scheme, or fix rules and documents for an existing one
+labels: [scheme-pack, data]
+body:
+  - type: markdown
+    attributes:
+      value: A scheme is data, not code. Rules stay `verified: false` until an official source is linked.
+  - type: input
+    id: scheme
+    attributes:
+      label: Scheme name
+      placeholder: Namo Shetkari Mahasanman Nidhi
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Official source
+      description: Link to the government order (GR), notification or official FAQ, with its date and number.
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Rules and documents you found
+      description: Age limits, income caps, required documents, deadlines.
+  - type: textarea
+    id: marathi
+    attributes:
+      label: Marathi wording
+      description: Simple spoken Marathi for the questions and messages, if you can supply it.
