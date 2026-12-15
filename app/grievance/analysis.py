@@ -90,6 +90,16 @@ DEFAULT_MODELS = "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:f
 
 
 # Categories that clearly mean a village or city problem, not one with a scheme application.
+# Checked without any AI, so emergency advice never depends on a model answering. Wording is deliberately broad:
+# a false alarm costs one banner, a miss could cost a life.
+EMERGENCY_WORDS = ("आग लागली", "जीव धोक्यात", "जीवाला धोका", "जिवाला धोका", "मारहाण", "आत्महत्या", "अपघात", "विजेचा धक्का",
+                   "करंट लागला", "बेशुद्ध", "साप चावला", "बुडत", "गोळीबार", "रक्तस्राव", "दरड कोसळ", "पूर आला")
+
+
+def is_emergency(text: str, priority: str = "") -> bool:
+    return priority == "critical" or any(w in (text or "") for w in EMERGENCY_WORDS)
+
+
 CIVIC = {"water", "roads", "electricity", "sanitation", "health", "education", "ration", "land", "police"}
 
 

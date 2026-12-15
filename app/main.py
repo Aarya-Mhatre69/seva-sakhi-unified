@@ -1,11 +1,12 @@
 import base64
 from pathlib import Path
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .grievance import api as grievance_api
+from .ratelimit import limiter
 from . import bhashini, config, dialog_api, postprocess, readback as rb, reqlog, retrieval, sarvam, schemes, shield, speech, vachak_api
 
 app = FastAPI(title="Seva Sakhi")
@@ -107,7 +108,7 @@ def answer_question(q: str, scheme: str = DEFAULT_SCHEME) -> dict:
             "checklist": top.checklist, "confidence": _confidence(q, top)}
 
 
-@app.post("/api/ask")
+@app.post("/api/ask", dependencies=[Depends(limiter("ask"))])
 async def ask(text: str | None = Form(None), audio: UploadFile | None = File(None),
               scheme: str = Form(DEFAULT_SCHEME), alt: str | None = Form(None)):
     _scheme_or_404(scheme)
@@ -172,7 +173,7 @@ def readback(payload: dict = Body(...)):
     return {"words": words, "audio_b64": audio_b64, "mock": config.mock_mode()}
 
 
-@app.post("/api/speak")
+@app.post("/api/speak", dependencies=[Depends(limiter("speak"))])
 def speak(payload: dict = Body(...)):
     text = str(payload.get("text", "")).strip()
     if not text:

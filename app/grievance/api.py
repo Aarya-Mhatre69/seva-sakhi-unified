@@ -5,11 +5,12 @@ import logging
 import re
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import Response
 from sqlalchemy import select
 
 from .. import config, reqlog, schemes, speech
+from ..ratelimit import limiter
 from . import analysis, answers, audio as audio_utils, db, stt
 from .errors import fail
 
@@ -46,13 +47,14 @@ def view(g: db.Grievance, officer: bool = False) -> dict:
            "category": {"mr": cat[0], "en": cat[1]}, "department": {"mr": cat[2], "en": cat[3]},
            "priority": {"key": g.priority, "mr": pri[0], "en": pri[1]}, "summary_mr": g.summary_mr, "summary_en": g.summary_en,
            "transcript_english": g.transcript_english, "location": g.location, "duration": g.duration,
-           "requested_action": g.requested_action, "analysis_mode": g.analysis_mode, "has_audio": bool(g.audio_data)}
+           "requested_action": g.requested_action, "analysis_mode": g.analysis_mode, "has_audio": bool(g.audio_data),
+           "emergency": analysis.is_emergency(g.transcript, g.priority)}
     if officer:
         out["phone"] = g.phone
     return out
 
 
-@router.post("/transcribe")
+@router.post("/transcribe", dependencies=[Depends(limiter("transcribe"))])
 def transcribe(audio: UploadFile = File(...)):
     pcm = _load(audio)
     if pcm.duration < MIN_SECONDS:
@@ -71,7 +73,7 @@ def transcribe(audio: UploadFile = File(...)):
 ANSWER_FIELDS = ("name", "phone", "village", "problem", "confirm")
 
 
-@router.post("/answer")
+@router.post("/answer", dependencies=[Depends(limiter("answer"))])
 def answer(field: str = Form(...), text: str = Form(""), audio: UploadFile | None = File(None), alt: str = Form("")):
     """One turn of the spoken conversation. Short answers ("हो") are fine here, unlike a full recording."""
     if field not in ANSWER_FIELDS:
@@ -100,10 +102,13 @@ def answer(field: str = Form(...), text: str = Form(""), audio: UploadFile | Non
         # the browser's own text is the backup when the recording gave nothing usable
         if alt and not (heard and answers.parse(field, heard)["ok"]) and answers.parse(field, alt)["ok"]:
             heard, mock = alt, False
-    return {"heard": heard, "mock": mock, **answers.parse(field, heard)}
+    out = {"heard": heard, "mock": mock, **answers.parse(field, heard)}
+    if field == "problem":
+        out["emergency"] = analysis.is_emergency(heard)
+    return out
 
 
-@router.post("/register")
+@router.post("/register", dependencies=[Depends(limiter("register"))])
 def register(name: str = Form(""), phone: str = Form(""), village: str = Form(""), scheme: str = Form(""),
              transcript: str = Form(""), consent: bool = Form(False), audio: UploadFile | None = File(None)):
     name = " ".join(name.split())
@@ -125,6 +130,8 @@ def register(name: str = Form(""), phone: str = Form(""), village: str = Form(""
     except analysis.AnalysisError as exc:
         log.warning("Saved for manual review: %s", exc)
         fields, mode = analysis.manual_review(text), "manual-review"
+    if analysis.is_emergency(text):
+        fields["priority"] = "critical"  # emergency words outrank whatever the sorting said
     if scheme in known:  # a grievance filed from scheme help is about that scheme only
         if fields["category"] in analysis.CIVIC:
             raise fail("not_scheme", field="transcript")
@@ -137,7 +144,7 @@ def register(name: str = Form(""), phone: str = Form(""), village: str = Form(""
     return view(g)
 
 
-@router.get("/{gid}/speak")
+@router.get("/{gid}/speak", dependencies=[Depends(limiter("receipt"))])
 def readback(gid: str):
     """The grievance number spoken in Marathi words."""
     with db.session() as s:
@@ -162,7 +169,7 @@ def _officer(key: str | None) -> None:
         raise fail("unauthorized", 401)
 
 
-@router.get("/officer/list")
+@router.get("/officer/list", dependencies=[Depends(limiter("officer"))])
 def officer_list(x_officer_key: str | None = Header(default=None)):
     _officer(x_officer_key)
     with db.session() as s:
@@ -170,7 +177,7 @@ def officer_list(x_officer_key: str | None = Header(default=None)):
     return [view(g, officer=True) for g in rows]
 
 
-@router.get("/officer/{gid}/audio")
+@router.get("/officer/{gid}/audio", dependencies=[Depends(limiter("officer"))])
 def officer_audio(gid: str, x_officer_key: str | None = Header(default=None)):
     _officer(x_officer_key)
     with db.session() as s:

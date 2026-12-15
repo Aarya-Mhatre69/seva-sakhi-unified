@@ -15,6 +15,7 @@
     unreadable: ['I could not read the writing. Take the photo again in better light, or paste the text.', 'अक्षरे वाचता आली नाहीत. चांगल्या उजेडात पुन्हा फोटो काढा किंवा मजकूर पेस्ट करा.'],
     read_failed: ['The reading service is busy right now. Please try again in a minute.', 'वाचन सेवा आत्ता व्यग्र आहे. एका मिनिटाने पुन्हा प्रयत्न करा.'],
     camera: ['The camera could not be opened. Choose a photo instead.', 'कॅमेरा सुरू करता आला नाही. फोटो निवडा.'],
+    too_many: ['Too many tries. Please wait a minute and try again.', 'खूप प्रयत्न झाले. एक मिनिट थांबून पुन्हा प्रयत्न करा.'],
     other: ['Something went wrong. Please try again.', 'काहीतरी चुकले. पुन्हा प्रयत्न करा.']
   };
   const KIND = {

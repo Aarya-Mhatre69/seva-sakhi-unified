@@ -19,3 +19,5 @@ div.stp{cursor:default}
 .glist{list-style:none;display:grid;gap:12px;margin-top:16px}
 .glist li{padding:16px;border:1px solid var(--line);border-radius:20px;background:#fff}
 .glist .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.gwarn{margin-bottom:14px;padding:16px 20px;border-radius:22px;background:var(--bad-soft);color:var(--bad);font-size:16px}

@@ -20,6 +20,7 @@
     no_speech: ['Nothing could be heard. Try again.', 'काहीही ऐकू आले नाही. पुन्हा बोला.'],
     not_understood: ['I did not catch that. Please try again.', 'मला समजले नाही. कृपया पुन्हा सांगा.'],
     mic: ['The microphone could not be used. Please type instead.', 'माइक वापरता आला नाही. कृपया टाईप करा.'],
+    too_many: ['Too many tries. Please wait a minute and try again.', 'खूप प्रयत्न झाले. एक मिनिट थांबून पुन्हा प्रयत्न करा.'],
     other: ['Something went wrong. Please try again.', 'काहीतरी चुकले. पुन्हा प्रयत्न करा.']
   };
   const QUESTIONS = [
@@ -187,6 +188,7 @@
       if (r.value) return accept(talk.pending);
       talk.confirming = false; return ask();
     }
+    if (field() === 'problem' && r.emergency) warn112();
     talk.pending = r.value; talk.pendingAudio = wav || null; talk.confirming = true; ask(false);
   }
   function accept(value) {
@@ -252,11 +254,13 @@
     try { const r = await api('/api/grievance/' + state.result.grievance_id + '/speak'); SSVoice.say(r.words, { b64: r.audio_b64, btn }); }
     catch (e) { say('तुमची तक्रार नोंदवली गेली आहे. धन्यवाद.', btn); }
   }
+  const call112 = () => `<div class="gwarn" role="alert"><b>${esc(t('If anyone is in danger, call 112 now. Do not wait for this grievance.', 'कोणाच्या जिवाला धोका असेल तर आत्ताच ११२ वर फोन करा. या तक्रारीची वाट पाहू नका.'))}</b></div>`;
+  const warn112 = () => { window.toast(t('If anyone is in danger, call 112 now.', 'जिवाला धोका असेल तर आत्ताच ११२ वर फोन करा.')); say('कोणाच्या जिवाला धोका असेल तर आत्ताच एक एक दोन वर फोन करा. या तक्रारीची वाट पाहू नका.'); };
   function render() {
     const g = state.result; if (!g) return;
     const pick = o => t(o.en, o.mr), na = v => (v === 'नमूद नाही' ? t('Not stated', v) : v);
     const rows = [[t('Department', 'विभाग'), pick(g.department)], [t('Location', 'ठिकाण'), na(g.location)], [t('Duration', 'कालावधी'), na(g.duration)], [t('Action requested', 'अपेक्षित कारवाई'), na(g.requested_action)]];
-    $('#receipt').innerHTML = `<div class="gok"><b>${esc(t('Your grievance is registered. Thank you.', 'तुमची तक्रार नोंदवली गेली आहे. धन्यवाद.'))}</b>
+    $('#receipt').innerHTML = (g.emergency ? call112() : '') + `<div class="gok"><b>${esc(t('Your grievance is registered. Thank you.', 'तुमची तक्रार नोंदवली गेली आहे. धन्यवाद.'))}</b>
       <div class="row"><span class="gid">${esc(g.grievance_id)}</span><button class="say" type="button" id="readNo" aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div></div>
       ${g.analysis_mode === 'manual-review' ? `<p class="gnote">${esc(t('Automatic analysis was not available. An officer will review it.', 'स्वयंचलित विश्लेषण उपलब्ध नव्हते. अधिकारी तपासतील.'))}</p>` : ''}
       <div class="gchips"><span class="gchip">${esc(pick(g.category))}</span><span class="gchip ${esc(g.priority.key)}">${esc(pick(g.priority))}</span></div>

@@ -1,9 +1,10 @@
 """HTTP surface for the spoken form-filling dialogue. Mount with app.include_router(dialog_api.router)."""
 import base64
 
-from fastapi import APIRouter, Body, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile
 
 from . import config, dialog, nlu_mr, reqlog, speech
+from .ratelimit import limiter
 
 router = APIRouter(prefix="/api/dialog")
 
@@ -66,7 +67,7 @@ def choose_transcript(d, heard: str, alt: str) -> str:
     return heard if sensible(heard) or not sensible(alt) else alt
 
 
-@router.post("/turn")
+@router.post("/turn", dependencies=[Depends(limiter("dialog"))])
 async def turn(session_id: str = Form(...), text: str | None = Form(None), audio: UploadFile | None = File(None),
                alt: str | None = Form(None)):
     d = dialog.get_session(session_id)
@@ -90,7 +91,7 @@ async def turn(session_id: str = Form(...), text: str | None = Form(None), audio
     return _finish(d.turn(transcript), "/api/dialog/turn")
 
 
-@router.post("/typed")
+@router.post("/typed", dependencies=[Depends(limiter("dialog"))])
 def typed(payload: dict = Body(...)):
     d = dialog.get_session(str(payload.get("session_id", "")))
     if d is None:

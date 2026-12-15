@@ -1,7 +1,8 @@
 """HTTP surface for Kagad Vachak. Photos and text are read in memory and never stored or logged."""
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 
 from . import reqlog, vachak
+from .ratelimit import limiter
 from .grievance.errors import fail
 
 router = APIRouter(prefix="/api/vachak")
@@ -20,7 +21,7 @@ def _mime(data: bytes) -> str | None:
     return None
 
 
-@router.post("/explain")
+@router.post("/explain", dependencies=[Depends(limiter("vachak"))])
 async def explain(text: str = Form(""), image: UploadFile | None = File(None)):
     text = " ".join(text.split())
     data = None
