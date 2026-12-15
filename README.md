@@ -15,9 +15,13 @@ A Marathi-first voice companion that helps people get a scheme application right
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-16794C.svg)](CONTRIBUTING.md)
 [![Good first issues](https://img.shields.io/github/issues/Aarya-Mhatre69/seva-sakhi-unified/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Aarya-Mhatre69/seva-sakhi-unified/labels/good%20first%20issue)
 
-![Seva Sakhi demo](docs/assets/demo.gif)
+[![Seva Sakhi promo: click for the 22-second video with sound](docs/assets/promo.gif)](docs/assets/promo.mp4)
 
-<sub>Short demo clip: [docs/assets/demo.mp4](docs/assets/demo.mp4)</sub>
+<sub>Click the animation for the 22-second promo with sound ([MP4](docs/assets/promo.mp4)).</sub>
+
+### [Try the live demo](https://seva-sakhi-unified.vercel.app) · [Watch the promo](docs/assets/promo.mp4) · [Pick an issue](https://github.com/Aarya-Mhatre69/seva-sakhi-unified/labels/good%20first%20issue)
+
+<sub>The live demo runs on sample scheme data and is a prototype. Please do not type real personal details into it.</sub>
 
 </div>
 
@@ -75,7 +79,7 @@ cp .env.example .env                                   # Windows: copy .env.exam
 python -m uvicorn app.main:app --port 8000
 ```
 
-Open <http://localhost:8000>. With no keys it runs in **demo mode**: you type questions and the browser's own voice is used. Add a `SARVAM_API_KEY` or Bhashini credentials in `.env`, set `MOCK_MODE=0`, and speech works for real. Check your keys with `python -m tools.check_keys`.
+Open <http://localhost:8000> (or use the [live demo](https://seva-sakhi-unified.vercel.app)). With no keys it runs in **demo mode**: you type questions and the browser's own voice is used. Add a `SARVAM_API_KEY` or Bhashini credentials in `.env`, set `MOCK_MODE=0`, and speech works for real. Check your keys with `python -m tools.check_keys`.
 
 Run the tests: `python -m pytest -q`
 
@@ -91,6 +95,8 @@ Run the tests: `python -m pytest -q`
 | Scheme packs: a new scheme is a JSON file | Real-world Marathi accuracy numbers across dialects | Offline mode |
 | Sarvam speech in and out | Bhashini checks with a live key | Grievance status tracking for citizens |
 | Grievance intake and officer view | Native-speaker review of the Marathi wording | A deletion and retention policy |
+
+Built-in safeguards: **rate limits** on the paid and sensitive endpoints, a **"call 112"** warning for complaints that describe danger to life (no AI needed), and a grievance **consent that names the outside speech and AI services**.
 
 This is a **prototype and not an official government service**. Rule values are unverified placeholders until checked against official orders. Scheme help stores no audio; a grievance keeps its recording only after the citizen consents. Details are in [SECURITY.md](SECURITY.md).
 
