@@ -97,3 +97,35 @@ def test_page_and_links_exist():
         assert "/vachak" in c.get(path).text
     for f in ("/static/js/vachak.js", "/static/css/vachak.css"):
         assert c.get(f).status_code == 200
+
+
+def test_targeted_scam_warnings_in_three_languages():
+    examples = {
+        "identity_link": [
+            "Update your KYC at https://example.org",
+            "आधार अपडेट करण्यासाठी या लिंकवर क्लिक करा",
+            "केवाईसी अपडेट करने के लिए इस लिंक पर जाएं",
+        ],
+        "prize": ["You won a lottery!", "तुम्ही बक्षीस जिंकले", "आपने इनाम जीता है"],
+        "upi_collect": [
+            "Approve the UPI collect request", "UPI विनंती मंजूर करा", "यूपीआई अनुरोध स्वीकार करें",
+        ],
+        "urgent": ["Your account will be blocked", "तुमचे खाते गोठवले जाईल", "आपका खाता बंद हो जाएगा"],
+    }
+    for sign, messages in examples.items():
+        for message in messages:
+            assert sign in ids(vachak.scam_warnings(message)), message
+
+
+def test_routine_updates_do_not_trigger_scam_warnings():
+    for message in [
+        "KYC update completed", "आधार अपडेट झाले आहे", "आपका आधार अपडेट हो गया है",
+        "Lottery results tomorrow", "बक्षीस वितरण सोहळा", "इनाम की घोषणा",
+        "UPI payment received", "UPI विनंती रद्द झाली", "यूपीआई भुगतान सफल",
+        "Account opened", "तुमचे खाते सुरू आहे", "आपका खाता चालू है",
+    ]:
+        assert vachak.scam_warnings(message) == [], message
+
+
+def test_upi_fee_request_still_warns():
+    assert {"fee", "general"} <= ids(vachak.scam_warnings("Pay via UPI"))

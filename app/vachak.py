@@ -52,16 +52,31 @@ SCAM_RULES = [
      "या संदेशात ओटीपी, पिन किंवा पासवर्ड मागितला आहे. तो कोणालाही सांगू नका.",
      "This message asks for an OTP, PIN or password. Never share it with anyone."),
     ("fee", re.compile(r"प्रक्रिया शुल्क|शुल्क भरा|फी भरा|पैसे भरा|रक्कम भरा|पेमेंट करा|" + _L("processing fee") + r"|" + _L("registration fee")
-                       + r"|" + _L("pay") + r"\s*(?:rs\.?|inr|₹)|" + _L("upi") + r"|" + _L("gpay") + r"|" + _L("phonepe") + r"|" + _L("paytm"), re.I), "high",
+                       + r"|" + _L("pay") + r"\s*(?:rs\.?|inr|₹)|" + _L(r"(?:pay|send money) (?:via |by |using |through |to )?upi") + r"|" + _L("gpay") + r"|" + _L("phonepe") + r"|" + _L("paytm"), re.I), "high",
      "या संदेशात पैसे किंवा शुल्क मागितले आहे. सरकारी योजनेचा लाभ मिळवण्यासाठी असे पैसे देण्याआधी सेविकेकडून खात्री करा.",
      "This message asks you to pay money or a fee. Check with your sevika before paying anything to get a scheme benefit."),
     ("apk", re.compile(r"\.apk\b|" + _L("install") + r"\s+(?:the\s+)?app|अॅप इन्स्टॉल|ॲप इन्स्टॉल", re.I), "high",
      "या संदेशात अॅप डाउनलोड करायला सांगितले आहे. अनोळखी अॅप कधीही घेऊ नका.",
      "This message asks you to install an app. Never install an app from a message."),
+    ("identity_link", re.compile(
+        r"(?:\b(?:e?kyc|aadhaar|aadhar)\b|केवायसी|केवाईसी|आधार).{0,60}"
+        r"(?:https?://|www\.|bit\.ly/|(?:या|इस) लिंक|click (?:the |this )?link)", re.I | re.S), "high",
+     "आधार किंवा केवायसीसाठी संदेशातील लिंक वापरू नका. अधिकृत कार्यालयात खात्री करा.",
+     "For Aadhaar or KYC, verify with the official office instead of using a message link."),
+    ("prize", re.compile(
+        r"\b(?:won|claim)\b.{0,25}\b(?:lottery|prize|jackpot)\b|"
+        r"(?:लॉटरी|बक्षीस|इनाम|पुरस्कार).{0,15}(?:जिंकल|जीत|लागली|लगी)", re.I), "medium",
+     "बक्षीस मिळवण्यासाठी पैसे पाठवू नका किंवा बँकेची माहिती देऊ नका.",
+     "Do not send money or share bank details to claim a prize."),
+    ("upi_collect", re.compile(
+        r"(?:\bUPI\b|यूपीआय|यूपीआई)\s+(?:collect\s+request\b|"
+        r"(?:विनंती|अनुरोध|रिक्वेस्ट)\s+(?:मंजूर|स्वीकार|मान्य))", re.I), "high",
+     "यूपीआयवर पैसे मिळवण्यासाठी विनंती मंजूर करावी लागत नाही. मंजुरी दिल्यास पैसे जाऊ शकतात.",
+     "Approving a UPI collect request can send money. You do not need to approve one to receive money."),
     ("link", re.compile(r"https?://|www\.|bit\.ly|tinyurl|t\.co/|\.in/[a-z0-9]{4,}|\.xyz|\.top\b|\.cc\b", re.I), "medium",
      "या संदेशात लिंक आहे. लिंकवर दाबण्यापूर्वी तो खरा आहे का ते तपासा.",
      "This message has a link. Check that it is genuine before you tap it."),
-    ("urgent", re.compile(r"आजच|त्वरित|तात्काळ|२४ तास|24 hours|" + _L("urgent") + r"|" + _L("immediately") + r"|खाते बंद|खाते ब्लॉक|" + _L("blocked") + r"|" + _L("suspended"), re.I), "medium",
+    ("urgent", re.compile(r"आजच|त्वरित|तात्काळ|२४ तास|24 hours|" + _L("urgent") + r"|" + _L("immediately") + r"|खाते बंद|खाते ब्लॉक|खाते गोठवले जाईल|खाता (?:बंद|ब्लॉक) (?:हो जाएगा|कर दिया जाएगा)|" + _L("blocked") + r"|" + _L("suspended"), re.I), "medium",
      "संदेश घाई करायला लावतो. घाई करायला लावणे हे फसवणुकीचे लक्षण असू शकते.",
      "The message pushes you to hurry. Pressure to act fast can be a sign of fraud."),
     ("ids", re.compile(r"आधार (?:क्रमांक|नंबर) पाठवा|खाते (?:क्रमांक|नंबर) पाठवा|" + _L("send") + r"\s+(?:your\s+)?(?:aadhaar|account number)", re.I), "medium",
