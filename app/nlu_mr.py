@@ -242,6 +242,9 @@ def parse_yesno(text: str) -> bool | None:
     toks = _tokens(text)
     if not toks:
         return None
+    # Only a standalone "ना" means no. In "हो ना" it reinforces the yes.
+    if toks == ["ना"]:
+        return False
     neg = [i for i, t in enumerate(toks) if t in _NO]
     strong = [i for i, t in enumerate(toks) if t in _YES_STRONG]
     weak = [i for i, t in enumerate(toks) if t in _YES_WEAK]
