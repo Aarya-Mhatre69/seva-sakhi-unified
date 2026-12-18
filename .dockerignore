@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.env
+logs
+data/grievances.db
+tests
+eval
+ml
+llm
+architecture
+docs
+store-assets
