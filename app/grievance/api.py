@@ -120,7 +120,7 @@ def register(name: str = Form(""), phone: str = Form(""), village: str = Form(""
     text = " ".join(transcript.split())
     if not 10 <= len(text) <= 4000:
         raise fail("text_too_short", field="transcript")
-    if stt.devanagari_share(text) < 0.5:
+    if stt.devanagari_share(text) < 0.5 or stt.devanagari_language(text) == "hi":
         raise fail("not_marathi_text", field="transcript")
     known = {x["id"]: x["name_en"] for x in schemes.list_schemes()}
     recording = _load(audio).to_wav() if audio is not None else None
