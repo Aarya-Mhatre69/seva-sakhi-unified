@@ -81,6 +81,8 @@ python -m uvicorn app.main:app --port 8000
 
 Open <http://localhost:8000> (or use the [live demo](https://seva-sakhi-unified.vercel.app)). With no keys it runs in **demo mode**: you type questions and the browser's own voice is used. Add a `SARVAM_API_KEY` or Bhashini credentials in `.env`, set `MOCK_MODE=0`, and speech works for real. Check your keys with `python -m tools.check_keys`.
 
+Prefer Docker? `docker compose up --build` does the same, and [docs/DEPLOY.md](docs/DEPLOY.md) covers Postgres and deploying to a free host.
+
 Run the tests: `python -m pytest -q`
 
 ## Built with
