@@ -2,7 +2,7 @@
 import re
 
 from .. import nlu_mr
-from .stt import devanagari_share
+from .stt import devanagari_language, devanagari_share
 
 _SKIP_WORDS = {"मोबाईल", "मोबाइल", "नंबर", "क्रमांक", "फोन", "माझा", "माझे", "माझं", "आहे", "my", "number", "is", "mobile", "phone"}
 _ENGLISH = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
@@ -52,4 +52,5 @@ def parse(field: str, heard: str) -> dict:
     if field == "village":
         value = heard.rstrip(".।")[:80]
         return {"ok": len(value) >= 2, "value": value, "command": None}
-    return {"ok": len(heard) >= 10 and devanagari_share(heard) >= 0.5, "value": heard[:4000], "command": None}
+    return {"ok": len(heard) >= 10 and devanagari_share(heard) >= 0.5 and devanagari_language(heard) != "hi",
+            "value": heard[:4000], "command": None}

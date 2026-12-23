@@ -13,6 +13,8 @@ from app.main import app  # noqa: E402
 
 c = TestClient(app)
 TEXT = "आमच्या गावात पाच दिवसांपासून पिण्याचे पाणी येत नाही."
+MARATHI = "माझ्या गावात पाच दिवसांपासून पिण्याचे पाणी येत नाही. कृपया लवकर काही करा."
+HINDI = "मेरे गाँव में पाँच दिन से पीने का पानी नहीं आ रहा है। कृपया जल्दी कुछ कीजिए।"
 
 
 def wav(seconds=4, level=8000):
@@ -59,6 +61,24 @@ def test_register_validation():
     assert register(scheme="nope").json()["scheme"] is None
 
 
+def test_register_rejects_hindi():
+    from app import ratelimit
+
+    ratelimit.reset()
+    assert code(register(transcript=HINDI)) == "not_marathi_text"
+
+
+def test_devanagari_language_separates_marathi_from_hindi():
+    from app.grievance.stt import devanagari_language
+
+    assert devanagari_language(MARATHI) == "mr"
+    assert devanagari_language(HINDI) == "hi"
+    assert devanagari_language("मला रस्ता खराब आहे म्हणून तक्रार करायची आहे") == "mr"
+    assert devanagari_language("मैं आपको बताना चाहता हूँ कि सड़क टूट गई है") == "hi"
+    assert devanagari_language("नमस्कार") is None
+    assert devanagari_language("98765 43210") is None
+
+
 def test_officer_needs_key():
     gid = register().json()["grievance_id"]
     assert c.get("/api/grievance/officer/list").status_code == 401
@@ -84,6 +104,12 @@ def test_spoken_answers_are_understood():
     assert ask("confirm", "नाही")["value"] is False
     assert ask("problem", TEXT)["ok"]
     assert not ask("problem", "The road is broken here")["ok"]
+
+
+def test_spoken_answers_reject_hindi_but_keep_marathi():
+    assert ask("problem", MARATHI)["ok"] is True
+    assert ask("problem", HINDI)["ok"] is False
+    assert ask("problem", "मला रस्ता खराब आहे म्हणून तक्रार करायची आहे")["ok"] is True
 
 
 def test_short_audio_answer_is_accepted():
