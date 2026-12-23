@@ -50,6 +50,36 @@ def test_anonymise():
     assert "1234" not in out and "9876" not in out and "a@b.com" not in out
 
 
+def test_anonymise_masks_spoken_names():
+    cases = [
+        ("माझे नाव सुनीता पाटील आहे, मला लाडकी बहीण योजनेबद्दल विचारायचे आहे",
+         ("सुनीता", "पाटील"), ("लाडकी बहीण",)),
+        ("माझं नाव आहे गीता शिंदे", ("गीता", "शिंदे"), ()),
+        ("my name is Sunita Patil and I need help with Ladki Bahin",
+         ("Sunita", "Patil"), ("Ladki Bahin",)),
+        ("I am Sunita, please explain the scheme", ("Sunita",), ()),
+        ("श्रीमती सुनीता पाटील यांची तक्रार आहे", ("सुनीता", "पाटील"), ()),
+    ]
+    for text, hidden, kept in cases:
+        out = reqlog.anonymise(text)
+        assert "<NAME>" in out, text
+        for h in hidden:
+            assert h not in out, (text, h, out)
+        for k in kept:
+            assert k in out, (text, k, out)
+
+
+def test_anonymise_leaves_ordinary_questions_alone():
+    for text in [
+        "माझे नाव काय आहे?",
+        "माझ्या नावावर दाखले कसे मिळवू?",
+        "लाडकी बहीण योजनेसाठी अर्ज कसा करू?",
+        "What documents are needed for Ladki Bahin?",
+        "I am asking about the income limit",
+    ]:
+        assert reqlog.anonymise(text) == text
+
+
 def test_ask_income_limit_question():
     j = c.post("/api/ask", data={"text": "लाडकी बहीण योजनेसाठी उत्पन्न मर्यादा किती आहे?"}).json()
     assert j["chunk_id"] == "SAMPLE-INCOME"
