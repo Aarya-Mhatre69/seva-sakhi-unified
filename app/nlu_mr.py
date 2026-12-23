@@ -129,7 +129,11 @@ def _resolve(tok: str, depth: int = 0):
                     return [("mod", kind)] + rest
         for u, mag in sorted(_UNITS.items(), key=lambda kv: -len(kv[0])):
             if tok.endswith(u) and len(tok) > len(u):
-                pre = _resolve(tok[:-len(u)], depth + 1)
+                stem = tok[:-len(u)]
+                pre = _resolve(stem, depth + 1)
+                if pre is None and u.startswith("श"):
+                    # Marathi sandhi drops the final स before शे: एकोणीस + शे -> एकोणीशे
+                    pre = _resolve(stem + "स", depth + 1)
                 if pre and not any(k == "unit" for k, _ in pre):
                     return pre + [("unit", mag)]
     v = _word_value(tok)
