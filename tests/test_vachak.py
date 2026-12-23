@@ -129,3 +129,11 @@ def test_routine_updates_do_not_trigger_scam_warnings():
 
 def test_upi_fee_request_still_warns():
     assert {"fee", "general"} <= ids(vachak.scam_warnings("Pay via UPI"))
+
+
+def test_requests_to_send_money_over_upi_warn():
+    for message in [
+        "Send ₹500 to this UPI ID ramesh@okaxis to get your installment", "Transfer Rs 50 on UPI to release your benefit",
+        "हप्ता मिळवण्यासाठी UPI वर ₹५० पाठवा", "लाभ पाने के लिए UPI से ₹50 भेजें",
+    ]:
+        assert "fee" in ids(vachak.scam_warnings(message)), message

@@ -52,7 +52,11 @@ SCAM_RULES = [
      "या संदेशात ओटीपी, पिन किंवा पासवर्ड मागितला आहे. तो कोणालाही सांगू नका.",
      "This message asks for an OTP, PIN or password. Never share it with anyone."),
     ("fee", re.compile(r"प्रक्रिया शुल्क|शुल्क भरा|फी भरा|पैसे भरा|रक्कम भरा|पेमेंट करा|" + _L("processing fee") + r"|" + _L("registration fee")
-                       + r"|" + _L("pay") + r"\s*(?:rs\.?|inr|₹)|" + _L(r"(?:pay|send money) (?:via |by |using |through |to )?upi") + r"|" + _L("gpay") + r"|" + _L("phonepe") + r"|" + _L("paytm"), re.I), "high",
+                       + r"|" + _L("pay") + r"\s*(?:rs\.?|inr|₹)|" + _L(r"(?:pay|send money) (?:via |by |using |through |to )?upi")
+                       # money asked for over UPI ("send ₹500 to this UPI ID"), but not "payment received" notices
+                       + r"|(?<![a-z])(?:send|transfer)\s+(?:₹|rs\.?|inr|money|\d)[^\n।]{0,50}(?<![a-z])upi(?![a-z])"
+                       + r"|(?:(?<![a-z])upi(?![a-z])|यूपीआय|यूपीआई)[^\n।.]{0,30}(?:पाठवा|भरा|ट्रान्सफर करा|भेजें|भेजो|भेजिए|भुगतान करें|जमा करें)"
+                       + r"|" + _L("gpay") + r"|" + _L("phonepe") + r"|" + _L("paytm"), re.I), "high",
      "या संदेशात पैसे किंवा शुल्क मागितले आहे. सरकारी योजनेचा लाभ मिळवण्यासाठी असे पैसे देण्याआधी सेविकेकडून खात्री करा.",
      "This message asks you to pay money or a fee. Check with your sevika before paying anything to get a scheme benefit."),
     ("apk", re.compile(r"\.apk\b|" + _L("install") + r"\s+(?:the\s+)?app|अॅप इन्स्टॉल|ॲप इन्स्टॉल", re.I), "high",
