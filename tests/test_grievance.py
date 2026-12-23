@@ -138,3 +138,9 @@ def test_browser_text_backs_up_a_bad_recording():
     assert r.status_code == 200 and r.json()["value"] == "आर्य म्हात्रे"
     r = c.post("/api/grievance/answer", data={"field": "name"}, files={"audio": ("a.wav", b"not audio", "audio/wav")})
     assert r.status_code == 400
+
+
+def test_ahirani_se_is_not_mistaken_for_hindi():
+    from app.grievance.stt import devanagari_language
+
+    assert devanagari_language("पाणी दोन दिवस से बंद से") != "hi"

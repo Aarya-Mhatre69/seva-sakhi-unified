@@ -42,7 +42,8 @@ without traffic and wakes on the next request).
 1. Push your fork to GitHub.
 2. In Render: **New → Web Service**, connect the repository, and choose the
    **Docker** runtime. Render builds the `Dockerfile`.
-3. Add the same variables as `.env` under **Environment** (or use
+3. Set `TRUST_FORWARDED_FOR=1`, so rate limits count each visitor and not Render's proxy.
+   Then add the same variables as `.env` under **Environment** (or use
    **Secret Files** for `.env`). Render sets `PORT` itself; the image listens on it.
 4. Choose the **Free** instance type and deploy.
 
